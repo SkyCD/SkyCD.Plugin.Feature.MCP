@@ -35,13 +35,18 @@ internal sealed class McpServerHost(ILogger logger)
     private string? baseUrl;
     private IReadOnlySet<string>? appliedExposedTools;
 
+    public event Action? StatusChanged;
+
     public string? BaseUrl
     {
         get
         {
             lock (sync)
             {
-                return webAppTask is { IsCompleted: false } ? baseUrl : null;
+                return webAppTask is { IsCompleted: false } &&
+                       webApp?.Lifetime.ApplicationStopping.IsCancellationRequested == false
+                    ? baseUrl
+                    : null;
             }
         }
     }
@@ -202,6 +207,9 @@ internal sealed class McpServerHost(ILogger logger)
             appliedExposedTools = exposed;
             webAppTask = WaitForShutdownAsync(app, desiredBaseUrl);
         }
+
+        app.Lifetime.ApplicationStopping.Register(() => StatusChanged?.Invoke());
+        StatusChanged?.Invoke();
     }
 
     /// <summary>Keeps only the descriptors the exposure selection allows; a <c>null</c> selection exposes all.</summary>
@@ -240,6 +248,7 @@ internal sealed class McpServerHost(ILogger logger)
             return;
         }
 
+        StatusChanged?.Invoke();
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         cts.CancelAfter(ShutdownTimeout);
 

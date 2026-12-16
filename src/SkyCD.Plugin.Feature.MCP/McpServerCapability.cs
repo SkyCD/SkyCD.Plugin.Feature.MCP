@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SkyCD.Plugin.Feature.MCP.Models;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.MCP.Configuration;
@@ -16,6 +17,7 @@ namespace SkyCD.Plugin.Feature.MCP;
 public sealed class McpServerCapability
     : IActivatablePluginCapability, IPluginConfigurationCapability, IPluginSettingsConsumer, IStatusBarContribution
 {
+    private readonly StatusBarIcon statusIcon = new();
     private readonly McpServerHost server;
     private readonly ICliCommandService commands;
     private readonly ITranslationService translations;
@@ -28,7 +30,12 @@ public sealed class McpServerCapability
         this.translations = translations;
         translations.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(McpServerCapability).Assembly,
             "SkyCD.Plugin.Feature.MCP.Translations."));
+        Icons = [statusIcon];
+        server.StatusChanged += RefreshStatusIcon;
+        RefreshStatusIcon();
     }
+
+    public IReadOnlyList<StatusBarIcon> Icons { get; }
 
     public IReadOnlyList<PluginConfigurationDescriptor> Configurations =>
         [
@@ -37,7 +44,10 @@ public sealed class McpServerCapability
         ];
 
     public void ApplySettings(IReadOnlyDictionary<string, string?> values)
-        => Volatile.Write(ref settings, McpSettings.Read(values));
+    {
+        Volatile.Write(ref settings, McpSettings.Read(values));
+        RefreshStatusIcon();
+    }
 
     public Task ActivateAsync(CancellationToken cancellationToken = default)
     {
@@ -50,9 +60,15 @@ public sealed class McpServerCapability
     public Task DeactivateAsync(CancellationToken cancellationToken = default)
         => server.StopAsync(cancellationToken);
 
-    public object? CreateStatusBarContent() => Volatile.Read(ref settings).ShowStatusIcon
-        ? new McpStatusView(() => server.BaseUrl, translations)
-        : null;
+    private void RefreshStatusIcon()
+    {
+        var url = server.BaseUrl;
+        statusIcon.Icon = url is null ? McpStatusArtwork.Stopped : McpStatusArtwork.Running;
+        statusIcon.Tooltip = url is null
+            ? translations.Get("window.options.stopped")
+            : translations.Format("window.options.running", url);
+        statusIcon.IsVisible = Volatile.Read(ref settings).ShowStatusIcon;
+    }
 
     public Task<PluginConfigurationPage> CreatePageAsync(PluginConfigurationRequest request,
         CancellationToken cancellationToken = default)
