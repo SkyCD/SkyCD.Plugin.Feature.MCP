@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:config="using:SkyCD.Plugin.Feature.MCP.Configuration"
+             xmlns:models="using:SkyCD.Plugin.Feature.MCP.Models"
+             x:Class="SkyCD.Plugin.Feature.MCP.Views.McpOptionsView"
+             x:DataType="config:McpOptionsDraft">
+    <StackPanel Spacing="{DynamicResource SkySpaceSm}">
+        <CheckBox Content="{Binding EnableLabel}" IsChecked="{Binding Enabled, Mode=TwoWay}" />
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SkySpaceSm}">
+            <TextBlock Text="{Binding PortLabel}" VerticalAlignment="Center" />
+            <NumericUpDown Grid.Column="1" Value="{Binding Port, Mode=TwoWay}"
+                           Minimum="1" Maximum="65535" FormatString="0"
+                           AutomationProperties.Name="{Binding PortLabel}" />
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SkySpaceSm}" IsVisible="{Binding IsRunning}">
+            <TextBox IsReadOnly="True" Text="{Binding ActiveUrl}" AutomationProperties.Name="{Binding ServerUrlLabel}" />
+            <Button Grid.Column="1" Classes="text-action" Content="{Binding CopyUrlLabel}" Click="CopyUrl" />
+        </Grid>
+        <TextBlock Text="{Binding StoppedLabel}" IsVisible="{Binding IsStopped}" />
+        <TextBlock Classes="h2" Text="{Binding ExposedToolsLabel}" />
+        <TextBox PlaceholderText="{Binding SearchToolsLabel}" AutomationProperties.Name="{Binding SearchToolsLabel}"
+                 Text="{Binding Search, Mode=TwoWay}" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="{DynamicResource SkySpaceSm}">
+            <Button Classes="text-action" Content="{Binding SelectAllLabel}" Click="SelectAll" />
+            <Button Classes="text-action" Content="{Binding ClearAllLabel}" Click="ClearAll" />
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding VisibleTools}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:McpToolOption">
+                    <CheckBox IsChecked="{Binding IsExposed, Mode=TwoWay}" AutomationProperties.Name="{Binding Name}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Name}" />
+                            <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </CheckBox>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

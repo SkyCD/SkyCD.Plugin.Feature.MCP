@@ -1,0 +1,16 @@
+window:
+  options:
+    title: MCP serveris
+    group: Dirbtinis intelektas (AI)
+    enable: Įjungti MCP serverį
+    port: Prievadas
+    server_url: Serverio URL
+    copy_url: Kopijuoti URL
+    stopped: MCP serveris sustabdytas.
+    exposed_tools: Pasiekiami įrankiai
+    search_tools: Ieškoti įrankių
+    select_all: Pažymėti visus
+    clear_all: Atžymėti visus
+message:
+  options:
+    invalid_port: Įveskite prievadą nuo 1 iki 65535.

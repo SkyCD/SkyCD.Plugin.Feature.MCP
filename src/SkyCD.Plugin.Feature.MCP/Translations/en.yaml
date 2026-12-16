@@ -1,0 +1,16 @@
+window:
+  options:
+    title: MCP Server
+    group: Artificial Intelligence (AI)
+    enable: Enable MCP server
+    port: Port
+    server_url: Server URL
+    copy_url: Copy URL
+    stopped: MCP server is stopped.
+    exposed_tools: Exposed tools
+    search_tools: Search tools
+    select_all: Select all
+    clear_all: Clear all
+message:
+  options:
+    invalid_port: Enter a port from 1 to 65535.

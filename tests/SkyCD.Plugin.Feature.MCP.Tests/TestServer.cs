@@ -2,12 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using SkyCD.Plugin.Feature.MCP.Services;
 
 namespace SkyCD.Plugin.Feature.MCP.Tests;
 
 internal sealed class TestServer : IDisposable
 {
-    private readonly McpServerCapability capability = new(new TestLogger());
+    private readonly McpServerHost capability = new(new TestLogger());
     private readonly TestTools tools = new();
     private int port;
     private bool enabled;
@@ -24,8 +25,8 @@ internal sealed class TestServer : IDisposable
     }
 
     public Task ApplyConfigurationAsync() => enabled
-        ? capability.ApplyConfigurationAsync(port, exposedTools, tools)
-        : capability.StopAsync();
+        ? capability.ApplyConfigurationAsync(port, exposedTools, tools, CancellationToken.None)
+        : capability.StopAsync(CancellationToken.None);
 
     public void Dispose() => capability.StopAsync(CancellationToken.None).GetAwaiter().GetResult();
 }

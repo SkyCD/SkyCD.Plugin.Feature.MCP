@@ -14,7 +14,8 @@ using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using SkyCD.SDK.Capabilities.Logging;
-using SkyCD.SDK.Capabilities.Mcp;
+using SkyCD.SDK.Capabilities.Cli;
+using SkyCD.Plugin.Feature.MCP.Models;
 
 namespace SkyCD.Plugin.Feature.MCP.Services;
 
@@ -45,7 +46,7 @@ internal sealed class McpServerHost(ILogger logger)
     }
 
     public async Task ApplyConfigurationAsync(int port, IReadOnlyCollection<string>? exposedTools,
-        IMcpToolProvider tools, CancellationToken cancellationToken)
+        ICliCommandService tools, CancellationToken cancellationToken)
     {
         port = Math.Clamp(port, 1, 65535);
         var exposed = exposedTools is null ? null : new HashSet<string>(exposedTools, StringComparer.OrdinalIgnoreCase);
@@ -96,13 +97,14 @@ internal sealed class McpServerHost(ILogger logger)
     }
 
     private async Task StartInternalAsync(int port, string desiredBaseUrl, IReadOnlySet<string>? exposed,
-        IMcpToolProvider bridge, CancellationToken cancellationToken)
+        ICliCommandService bridge, CancellationToken cancellationToken)
     {
         var rootUrl = $"http://127.0.0.1:{port}";
         var builder = WebApplication.CreateSlimBuilder();
         builder.WebHost.UseSetting(WebHostDefaults.ServerUrlsKey, rootUrl);
 
-        var descriptors = await bridge.ListToolsAsync(cancellationToken).ConfigureAwait(false);
+        var commands = await bridge.ListCommandsAsync(cancellationToken).ConfigureAwait(false);
+        var descriptors = commands.Select(command => new McpToolDescriptor(command, desiredBaseUrl));
         // Disabled tools must be neither advertised nor invokable, so the legacy endpoints share this list.
         var exposedDescriptors = FilterExposedTools(descriptors, exposed);
         var serverTools = exposedDescriptors.Select(descriptor => CreateTool(bridge, descriptor))
@@ -159,7 +161,7 @@ internal sealed class McpServerHost(ILogger logger)
                     input = map;
                 }
 
-                var result = await bridge.InvokeToolAsync(toolName, input, toolCancellationToken);
+                var result = await bridge.ExecuteAsync(toolPath.Replace('/', ' '), input, toolCancellationToken);
                 return result.Success
                     ? Results.Json(result, JsonOptions)
                     : Results.BadRequest(result);
@@ -183,7 +185,7 @@ internal sealed class McpServerHost(ILogger logger)
     }
 
     /// <summary>Keeps only the descriptors the exposure selection allows; a <c>null</c> selection exposes all.</summary>
-    internal static IReadOnlyList<CliMcpToolDescriptor> FilterExposedTools(IEnumerable<CliMcpToolDescriptor> descriptors,
+    internal static IReadOnlyList<McpToolDescriptor> FilterExposedTools(IEnumerable<McpToolDescriptor> descriptors,
         IReadOnlySet<string>? exposed)
     {
         return descriptors.Where(descriptor => exposed is null || exposed.Contains(descriptor.Name)).ToArray();
@@ -303,10 +305,10 @@ internal sealed class McpServerHost(ILogger logger)
         }
     }
 
-    private static McpServerTool CreateTool(IMcpToolProvider bridge, CliMcpToolDescriptor descriptor)
+    private static McpServerTool CreateTool(ICliCommandService bridge, McpToolDescriptor descriptor)
     {
         Func<RequestContext<CallToolRequestParams>, CancellationToken, Task<object?>> del =
-            (request, cancellationToken) => InvokeBridgeToolAsync(bridge, descriptor.Name, request, cancellationToken);
+            (request, cancellationToken) => InvokeBridgeToolAsync(bridge, descriptor.CommandPath, request, cancellationToken);
 
         var tool = McpServerTool.Create(del, new McpServerToolCreateOptions
         {
@@ -318,7 +320,7 @@ internal sealed class McpServerHost(ILogger logger)
         return tool;
     }
 
-    private static async Task<object?> InvokeBridgeToolAsync(IMcpToolProvider bridge, string toolName,
+    private static async Task<object?> InvokeBridgeToolAsync(ICliCommandService bridge, string commandPath,
         RequestContext<CallToolRequestParams> request, CancellationToken cancellationToken)
     {
         var arguments = request.Params?.Arguments;
@@ -334,7 +336,7 @@ internal sealed class McpServerHost(ILogger logger)
             input = map;
         }
 
-        var result = await bridge.InvokeToolAsync(toolName, input, cancellationToken);
+        var result = await bridge.ExecuteAsync(commandPath, input, cancellationToken);
         if (!result.Success)
         {
             if (result.ClientError is { } validationMessage)
@@ -342,7 +344,7 @@ internal sealed class McpServerHost(ILogger logger)
                 throw new McpException(validationMessage);
             }
 
-            throw new InvalidOperationException(result.Error ?? $"Tool failed: {toolName}");
+            throw new InvalidOperationException(result.Error ?? $"Command failed: {commandPath}");
         }
 
         return result.Data;

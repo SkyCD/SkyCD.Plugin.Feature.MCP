@@ -3,29 +3,29 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Mcp;
+using SkyCD.SDK.Capabilities.Cli;
 
 namespace SkyCD.Plugin.Feature.MCP.Tests;
 
-internal sealed class TestTools : IMcpToolProvider
+internal sealed class TestTools : ICliCommandService
 {
-    public Task<IReadOnlyList<CliMcpToolDescriptor>> ListToolsAsync(CancellationToken cancellationToken = default)
-        => Task.FromResult<IReadOnlyList<CliMcpToolDescriptor>>(
+    public Task<IReadOnlyList<CliCommandDescriptor>> ListCommandsAsync(CancellationToken cancellationToken = default)
+        => Task.FromResult<IReadOnlyList<CliCommandDescriptor>>(
         [
             Describe("open", "file", "format"),
             Describe("convert", "format", "in", "in-format", "out", "overwrite"),
             Describe("plugins list")
         ]);
 
-    public Task<CliMcpToolExecutionResult> InvokeToolAsync(string toolName,
+    public Task<CliCommandResult> ExecuteAsync(string commandPath,
         IReadOnlyDictionary<string, JsonNode?>? input = null, CancellationToken cancellationToken = default)
     {
-        if (toolName == "skycd.plugins.list")
+        if (commandPath == "plugins list")
         {
-            return Task.FromResult(new CliMcpToolExecutionResult(true, 0, new JsonObject(), null));
+            return Task.FromResult(new CliCommandResult(true, 0, new JsonObject(), null));
         }
 
-        return Task.FromResult(new CliMcpToolExecutionResult(false, 2, null, "/private/path")
+        return Task.FromResult(new CliCommandResult(false, 2, null, "/private/path")
         {
             ClientError = input?.ContainsKey("file") == true
                 ? "The specified catalog file does not exist."
@@ -33,8 +33,8 @@ internal sealed class TestTools : IMcpToolProvider
         });
     }
 
-    private static CliMcpToolDescriptor Describe(string command, params string[] arguments)
-        => new($"skycd.{command.Replace(' ', '.')}", $"/mcp/tools/{command.Replace(' ', '/')}", command,
+    private static CliCommandDescriptor Describe(string command, params string[] arguments)
+        => new(command,
             new JsonObject
             {
                 ["type"] = "object",

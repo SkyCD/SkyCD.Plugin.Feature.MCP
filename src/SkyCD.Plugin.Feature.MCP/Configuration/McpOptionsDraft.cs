@@ -1,0 +1,91 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Linq;
+using SkyCD.Plugin.Feature.MCP.Models;
+using SkyCD.SDK.Capabilities.Cli;
+using SkyCD.SDK.Capabilities.Configuration;
+
+namespace SkyCD.Plugin.Feature.MCP.Configuration;
+
+internal sealed class McpOptionsDraft : INotifyPropertyChanged
+{
+    private readonly McpSettings original;
+    private readonly IReadOnlyList<McpToolOption> options;
+    private readonly Func<string, string> translate;
+    private bool? allSelection;
+    private string search = string.Empty;
+
+    public McpOptionsDraft(McpSettings settings, IReadOnlyList<CliCommandDescriptor> commands, string? activeUrl,
+        Func<string, string> translate)
+    {
+        original = settings;
+        this.translate = translate;
+        Enabled = settings.Enabled;
+        Port = settings.Port;
+        ActiveUrl = activeUrl;
+        var exposed = settings.ExposedTools?.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        options = commands.Select(command => new McpToolOption(McpToolDescriptor.GetName(command.CommandPath),
+                command.Description, exposed is null || exposed.Contains(McpToolDescriptor.GetName(command.CommandPath))))
+            .OrderBy(option => option.Name, StringComparer.OrdinalIgnoreCase).ToArray();
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+    public string EnableLabel => translate("window.options.enable");
+    public string PortLabel => translate("window.options.port");
+    public string ServerUrlLabel => translate("window.options.server_url");
+    public string CopyUrlLabel => translate("window.options.copy_url");
+    public string StoppedLabel => translate("window.options.stopped");
+    public string ExposedToolsLabel => translate("window.options.exposed_tools");
+    public string SearchToolsLabel => translate("window.options.search_tools");
+    public string SelectAllLabel => translate("window.options.select_all");
+    public string ClearAllLabel => translate("window.options.clear_all");
+    public bool Enabled { get; set; }
+    public int? Port { get; set; }
+    public string? ActiveUrl { get; }
+    public bool IsRunning => ActiveUrl is not null;
+    public bool IsStopped => !IsRunning;
+    public string Search
+    {
+        get => search;
+        set
+        {
+            search = value ?? string.Empty;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VisibleTools)));
+        }
+    }
+
+    public IEnumerable<McpToolOption> VisibleTools => options.Where(option =>
+        option.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+        option.Description?.Contains(search, StringComparison.OrdinalIgnoreCase) == true);
+
+    public void SetAll(bool enabled)
+    {
+        allSelection = enabled;
+        foreach (var option in options)
+        {
+            option.IsExposed = enabled;
+        }
+    }
+
+    public PluginConfigurationResult Save()
+    {
+        if (Port is not (>= 1 and <= 65535))
+        {
+            return new PluginConfigurationResult { Success = false, Error = translate("message.options.invalid_port") };
+        }
+
+        var selected = options.Where(option => option.IsExposed).Select(option => option.Name);
+        var exposeFuture = (allSelection ?? (original.ExposedTools is null)) && options.All(option => option.IsExposed);
+        var unavailable = allSelection is null
+            ? original.ExposedTools?.Except(options.Select(option => option.Name), StringComparer.OrdinalIgnoreCase) ?? []
+            : [];
+        var exposed = exposeFuture ? null : selected.Concat(unavailable).ToArray();
+
+        return new PluginConfigurationResult
+        {
+            Success = true,
+            Settings = new McpSettings(Enabled, Port.Value, exposed).Write()
+        };
+    }
+}
