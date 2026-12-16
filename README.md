@@ -8,6 +8,8 @@
 
 MCP Server lets an AI assistant work with your SkyCD catalog. It runs a small server on your own computer that speaks the Model Context Protocol — the way AI tools ask a program to do something — and offers it only the SkyCD commands you approve. The server listens on `127.0.0.1`, so catalog data stays on your machine. Once it is running, a connected assistant can list your file formats, open a catalog or convert one, using the same commands the SkyCD command line offers.
 
+![SkyCD Options dialog with the MCP Server page open](.github/images/SkyCD.Plugin.Feature.MCP-options.png)
+
 ## Installation
 
 ### From the SkyCD marketplace (recommended)
