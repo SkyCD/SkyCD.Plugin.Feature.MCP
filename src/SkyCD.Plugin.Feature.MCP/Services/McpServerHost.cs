@@ -51,8 +51,19 @@ internal sealed class McpServerHost(ILogger logger)
         }
     }
 
+    internal Task Completion
+    {
+        get
+        {
+            lock (sync)
+            {
+                return webAppTask ?? Task.CompletedTask;
+            }
+        }
+    }
+
     public async Task ApplyConfigurationAsync(int port, IReadOnlyCollection<string>? exposedTools,
-        ICliCommandService tools, CancellationToken cancellationToken)
+        ICliCommandService tools, CancellationToken cancellationToken, bool propagateFailure = false)
     {
         port = Math.Clamp(port, 1, 65535);
         var exposed = exposedTools is null ? null : new HashSet<string>(exposedTools, StringComparer.OrdinalIgnoreCase);
@@ -81,6 +92,10 @@ internal sealed class McpServerHost(ILogger logger)
             {
                 logger.Log(PluginLogLevel.Error, $"Failed to start the MCP server on port {port}: {exception.Message}");
                 await StopInternalAsync(cancellationToken).ConfigureAwait(false);
+                if (propagateFailure)
+                {
+                    throw;
+                }
             }
         }
         finally
@@ -205,7 +220,7 @@ internal sealed class McpServerHost(ILogger logger)
             webApp = app;
             baseUrl = desiredBaseUrl;
             appliedExposedTools = exposed;
-            webAppTask = WaitForShutdownAsync(app, desiredBaseUrl);
+            webAppTask = app.WaitForShutdownAsync();
         }
 
         app.Lifetime.ApplicationStopping.Register(() => StatusChanged?.Invoke());
@@ -321,18 +336,6 @@ internal sealed class McpServerHost(ILogger logger)
             CancellationToken.None,
             TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
             TaskScheduler.Default);
-
-    private async Task WaitForShutdownAsync(WebApplication app, string desiredBaseUrl)
-    {
-        try
-        {
-            await app.WaitForShutdownAsync().ConfigureAwait(false);
-        }
-        catch (Exception exception)
-        {
-            logger.Log(PluginLogLevel.Error, $"The MCP server at {desiredBaseUrl} stopped unexpectedly: {exception.Message}");
-        }
-    }
 
     private static McpServerTool CreateTool(ICliCommandService bridge, McpToolDescriptor descriptor)
     {

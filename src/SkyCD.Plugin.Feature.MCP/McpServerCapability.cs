@@ -7,7 +7,6 @@ using SkyCD.Plugin.Feature.MCP.Services;
 using SkyCD.Plugin.Feature.MCP.Views;
 using SkyCD.SDK.Capabilities;
 using SkyCD.SDK.Capabilities.Configuration;
-using SkyCD.SDK.Capabilities.Logging;
 using SkyCD.SDK.Capabilities.Ui;
 using SkyCD.SDK.Localization;
 using SkyCD.SDK.Services;
@@ -15,17 +14,17 @@ using SkyCD.SDK.Services;
 namespace SkyCD.Plugin.Feature.MCP;
 
 public sealed class McpServerCapability
-    : IBackgroundService, IPluginConfigurationCapability, IPluginSettingsConsumer, IStatusBarContribution
+    : IPluginConfigurationCapability, IPluginSettingsConsumer, IStatusBarContribution
 {
     private readonly StatusBarIcon statusIcon = new();
-    private readonly McpServerHost server;
+    private readonly McpListenerTask server;
     private readonly ICliCommandService commands;
     private readonly ITranslationService translations;
     private McpSettings settings = new(true, 8765, null);
 
-    public McpServerCapability(ILogger logger, ICliCommandService commands, ITranslationService translations)
+    public McpServerCapability(McpListenerTask server, ICliCommandService commands, ITranslationService translations)
     {
-        server = new McpServerHost(logger);
+        this.server = server;
         this.commands = commands;
         this.translations = translations;
         translations.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(McpServerCapability).Assembly,
@@ -45,20 +44,11 @@ public sealed class McpServerCapability
 
     public void ApplySettings(IReadOnlyDictionary<string, string?> values)
     {
-        Volatile.Write(ref settings, McpSettings.Read(values));
+        var updated = McpSettings.Read(values);
+        Volatile.Write(ref settings, updated);
+        server.UpdateSettings(updated);
         RefreshStatusIcon();
     }
-
-    public Task StartAsync(CancellationToken cancellationToken = default)
-    {
-        var current = Volatile.Read(ref settings);
-        return current.Enabled
-            ? server.ApplyConfigurationAsync(current.Port, current.ExposedTools, commands, cancellationToken)
-            : Task.CompletedTask;
-    }
-
-    public Task StopAsync(CancellationToken cancellationToken = default)
-        => server.StopAsync(cancellationToken);
 
     private void RefreshStatusIcon()
     {
