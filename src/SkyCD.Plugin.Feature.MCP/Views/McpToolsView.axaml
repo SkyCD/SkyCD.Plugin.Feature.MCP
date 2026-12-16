@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:config="using:SkyCD.Plugin.Feature.MCP.Configuration"
+             xmlns:models="using:SkyCD.Plugin.Feature.MCP.Models"
+             xmlns:sg="clr-namespace:SkyCD.UI.Controls.Grids;assembly=SkyCD.UI.Components"
+             xmlns:search="clr-namespace:SkyCD.UI.Controls.SearchTextBox;assembly=SkyCD.UI.Components"
+             xmlns:iconPacks="https://github.com/MahApps/IconPacks.Avalonia"
+             xmlns:material="clr-namespace:IconPacks.Avalonia.Material;assembly=IconPacks.Avalonia.Material"
+             x:Class="SkyCD.Plugin.Feature.MCP.Views.McpToolsView"
+             x:DataType="config:McpOptionsDraft"
+             ScrollViewer.VerticalScrollBarVisibility="Disabled">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="{DynamicResource SkySpaceSm}">
+        <search:SearchTextBox PlaceholderText="{Binding SearchToolsLabel}"
+                              AutomationProperties.Name="{Binding SearchToolsLabel}"
+                              Text="{Binding Search, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{DynamicResource SkySpaceSm}">
+            <TextBlock Text="{Binding ExposedSummary}"
+                       Foreground="{DynamicResource ThemeForegroundLowBrush}"
+                       VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="icon-action" Click="SelectAll"
+                    ToolTip.Tip="{Binding SelectAllLabel}" AutomationProperties.Name="{Binding SelectAllLabel}">
+                <iconPacks:PackIconControl Kind="{x:Static material:PackIconMaterialKind.CheckboxMultipleMarkedOutline}"
+                                           Width="{DynamicResource SkyIconSize}" Height="{DynamicResource SkyIconSize}" />
+            </Button>
+            <Button Grid.Column="2" Classes="icon-action" Click="ClearAll"
+                    ToolTip.Tip="{Binding ClearAllLabel}" AutomationProperties.Name="{Binding ClearAllLabel}">
+                <iconPacks:PackIconControl Kind="{x:Static material:PackIconMaterialKind.CheckboxMultipleBlankOutline}"
+                                           Width="{DynamicResource SkyIconSize}" Height="{DynamicResource SkyIconSize}" />
+            </Button>
+        </Grid>
+        <sg:SkyGrid Grid.Row="2" ItemsSource="{Binding VisibleTools}">
+            <sg:SkyGrid.Header>
+                <Grid UseLayoutRounding="False">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{DynamicResource SkyGridCheckboxColumnWidth}" />
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="3*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Classes="grid-cell heading" />
+                    <Border Grid.Column="1" Classes="grid-cell heading">
+                        <TextBlock Text="{Binding NameLabel}" />
+                    </Border>
+                    <Border Grid.Column="2" Classes="grid-cell last heading">
+                        <TextBlock Text="{Binding DescriptionLabel}" />
+                    </Border>
+                </Grid>
+            </sg:SkyGrid.Header>
+            <sg:SkyGrid.ItemTemplate>
+                <DataTemplate x:DataType="models:McpToolOption">
+                    <Grid UseLayoutRounding="False">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="{DynamicResource SkyGridCheckboxColumnWidth}" />
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="3*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Classes="grid-cell">
+                            <CheckBox Classes="grid-editor" IsChecked="{Binding IsExposed, Mode=TwoWay}"
+                                      AutomationProperties.Name="{Binding Name}" />
+                        </Border>
+                        <Border Grid.Column="1" Classes="grid-cell">
+                            <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Name}"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </Border>
+                        <Border Grid.Column="2" Classes="grid-cell last">
+                            <TextBlock Text="{Binding Description}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </sg:SkyGrid.ItemTemplate>
+        </sg:SkyGrid>
+        <TextBlock Grid.Row="3" IsVisible="{Binding ShowNoMatchingTools}" Text="{Binding NoMatchingToolsLabel}"
+                   Foreground="{DynamicResource ThemeForegroundLowBrush}" TextWrapping="Wrap" />
+    </Grid>
+</UserControl>

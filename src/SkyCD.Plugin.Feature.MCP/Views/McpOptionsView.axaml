@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:config="using:SkyCD.Plugin.Feature.MCP.Configuration"
+             x:Class="SkyCD.Plugin.Feature.MCP.Views.McpOptionsView"
+             x:DataType="config:McpOptionsDraft">
+    <StackPanel Spacing="{DynamicResource SkySpaceSm}">
+        <CheckBox Content="{Binding EnableLabel}" IsChecked="{Binding Enabled, Mode=TwoWay}" />
+        <CheckBox Content="{Binding ShowStatusIconLabel}" IsChecked="{Binding ShowStatusIcon, Mode=TwoWay}" />
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SkySpaceSm}">
+            <TextBlock Text="{Binding PortLabel}" VerticalAlignment="Center" />
+            <NumericUpDown Grid.Column="1" Value="{Binding Port, Mode=TwoWay}"
+                           Minimum="1" Maximum="65535" FormatString="0"
+                           AutomationProperties.Name="{Binding PortLabel}" />
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SkySpaceSm}" IsVisible="{Binding IsRunning}">
+            <TextBox IsReadOnly="True" Text="{Binding ActiveUrl}" AutomationProperties.Name="{Binding ServerUrlLabel}" />
+            <Button Grid.Column="1" Classes="text-action" Content="{Binding CopyUrlLabel}" Click="CopyUrl" />
+        </Grid>
+        <TextBlock Text="{Binding StoppedLabel}" IsVisible="{Binding IsStopped}" />
+    </StackPanel>
+</UserControl>
