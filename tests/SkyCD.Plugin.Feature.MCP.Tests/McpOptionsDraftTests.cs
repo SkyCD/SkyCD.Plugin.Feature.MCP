@@ -45,6 +45,6 @@ public sealed class McpOptionsDraftTests
 
     private static McpOptionsDraft CreateDraft(string[]? exposed) =>
         new(new McpSettings(true, 8765, exposed),
-            [new CliCommandDescriptor("open", new JsonObject(), new JsonObject()) { Description = "Open a catalog." }],
+            [new CliCommandDescriptor("open", "Open a catalog.", new JsonObject(), new JsonObject())],
             null, key => key);
 }

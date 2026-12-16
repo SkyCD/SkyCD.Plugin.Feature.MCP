@@ -5,7 +5,6 @@ using SkyCD.Plugin.Feature.MCP.Configuration;
 using SkyCD.Plugin.Feature.MCP.Services;
 using SkyCD.Plugin.Feature.MCP.Views;
 using SkyCD.SDK.Capabilities;
-using SkyCD.SDK.Capabilities.Cli;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Capabilities.Logging;
 using SkyCD.SDK.Localization;

@@ -271,6 +271,41 @@ public sealed class McpServerHostTests
         Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
     }
 
+    [Fact]
+    public async Task LegacyToolCall_WrapsRawJsonArrays()
+    {
+        using var host = CreateHost();
+        host.UpdateConfiguration(enabled: true, GetFreeTcpPort(), ["skycd.fileformats.list"]);
+        await host.ApplyConfigurationAsync();
+
+        using var client = new HttpClient();
+        var body = await RetryGetStringAsync(client, $"{host.BaseUrl}/tools/fileformats/list");
+        var payload = JsonNode.Parse(body);
+
+        Assert.True(payload?["success"]?.GetValue<bool>());
+        Assert.Equal(0, payload?["exitCode"]?.GetValue<int>());
+        Assert.Equal("fileformats list", payload?["data"]?["command"]?.GetValue<string>());
+        Assert.Equal("ascd", payload?["data"]?["data"]?[0]?.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task LegacyToolCall_PreservesFailureEnvelope()
+    {
+        using var host = CreateHost();
+        host.UpdateConfiguration(enabled: true, GetFreeTcpPort(), ["skycd.open"]);
+        await host.ApplyConfigurationAsync();
+
+        using var client = new HttpClient();
+        using var response = await client.GetAsync($"{host.BaseUrl}/tools/open");
+        var payload = JsonNode.Parse(await response.Content.ReadAsStringAsync());
+
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.False(payload?["success"]?.GetValue<bool>());
+        Assert.Equal(2, payload?["exitCode"]?.GetValue<int>());
+        Assert.Equal("/private/path", payload?["error"]?.GetValue<string>());
+        Assert.Null(payload?["data"]);
+    }
+
     private static TestServer CreateHost() => new();
 
     private static async Task<IReadOnlyList<string>> GetLegacyToolsAsync(HttpClient client, string baseUrl)

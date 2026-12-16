@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Cli;
+using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Feature.MCP.Tests;
 
@@ -13,27 +14,31 @@ internal sealed class TestTools : ICliCommandService
         [
             Describe("open", "file", "format"),
             Describe("convert", "format", "in", "in-format", "out", "overwrite"),
-            Describe("plugins list")
+            Describe("plugins list"),
+            Describe("fileformats list") with { OutputSchema = new JsonObject { ["type"] = "array" } }
         ];
 
-    public Task<CliCommandResult> ExecuteAsync(string commandPath,
+    public Task<JsonNode?> ExecuteAsync(string commandPath,
         IReadOnlyDictionary<string, JsonNode?>? input = null, CancellationToken cancellationToken = default)
     {
-        if (commandPath == "plugins list")
+        if (commandPath == "fileformats list")
         {
-            return Task.FromResult(new CliCommandResult(true, 0, new JsonObject(), null));
+            return Task.FromResult<JsonNode?>(new JsonArray("ascd"));
         }
 
-        return Task.FromResult(new CliCommandResult(false, 2, null, "/private/path")
+        if (commandPath == "plugins list")
         {
-            ClientError = input?.ContainsKey("file") == true
+            return Task.FromResult<JsonNode?>(new JsonObject());
+        }
+
+        return Task.FromException<JsonNode?>(new CliCommandExecutionException(commandPath, 2, "/private/path",
+            input?.ContainsKey("file") == true
                 ? "The specified catalog file does not exist."
-                : "Provide the required file argument."
-        });
+                : "Provide the required file argument."));
     }
 
     private static CliCommandDescriptor Describe(string command, params string[] arguments)
-        => new(command,
+        => new(command, null,
             new JsonObject
             {
                 ["type"] = "object",

@@ -15,6 +15,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using SkyCD.SDK.Capabilities.Logging;
 using SkyCD.SDK.Capabilities.Cli;
+using SkyCD.SDK.Services;
 using SkyCD.Plugin.Feature.MCP.Models;
 
 namespace SkyCD.Plugin.Feature.MCP.Services;
@@ -162,10 +163,28 @@ internal sealed class McpServerHost(ILogger logger)
                     input = map;
                 }
 
-                var result = await bridge.ExecuteAsync(toolPath.Replace('/', ' '), input, toolCancellationToken);
-                return result.Success
-                    ? Results.Json(result, JsonOptions)
-                    : Results.BadRequest(result);
+                var commandPath = toolPath.Replace('/', ' ');
+                try
+                {
+                    var output = await bridge.ExecuteAsync(commandPath, input, toolCancellationToken);
+                    return Results.Json(new
+                    {
+                        success = true,
+                        exitCode = 0,
+                        data = ToToolOutput(commandPath, output),
+                        error = (string?)null
+                    }, JsonOptions);
+                }
+                catch (CliCommandExecutionException exception)
+                {
+                    return Results.BadRequest(new
+                    {
+                        success = false,
+                        exitCode = exception.ExitCode,
+                        data = (JsonNode?)null,
+                        error = exception.Diagnostic
+                    });
+                }
             });
 
             await app.StartAsync(cancellationToken).ConfigureAwait(false);
@@ -337,17 +356,30 @@ internal sealed class McpServerHost(ILogger logger)
             input = map;
         }
 
-        var result = await bridge.ExecuteAsync(commandPath, input, cancellationToken);
-        if (!result.Success)
+        try
         {
-            if (result.ClientError is { } validationMessage)
-            {
-                throw new McpException(validationMessage);
-            }
+            var output = await bridge.ExecuteAsync(commandPath, input, cancellationToken);
+            return ToToolOutput(commandPath, output);
+        }
+        catch (CliCommandExecutionException exception) when (exception.ClientMessage is not null)
+        {
+            throw new McpException(exception.ClientMessage);
+        }
+    }
 
-            throw new InvalidOperationException(result.Error ?? $"Command failed: {commandPath}");
+    private static JsonObject ToToolOutput(string commandPath, JsonNode? output)
+    {
+        if (output is JsonObject payload)
+        {
+            return payload;
         }
 
-        return result.Data;
+        var result = new JsonObject { ["success"] = true, ["command"] = commandPath };
+        if (output is not null)
+        {
+            result["data"] = output;
+        }
+
+        return result;
     }
 }
