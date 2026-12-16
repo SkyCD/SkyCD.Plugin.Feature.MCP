@@ -57,7 +57,7 @@ Both pages live under **Options → Artificial Intelligence (AI)**.
 
 - Report bugs and request features through [GitHub Issues](https://github.com/SkyCD/SkyCD.Plugin.Feature.MCP/issues).
 - To fix a bug or add a feature, fork the repository and open a pull request against `main`.
-- Development setup: .NET 10; check out [SkyCD](https://github.com/SkyCD/SkyCD) at `main` under `.host/SkyCD` (or point the MSBuild property `SkyCDHostRoot` at that checkout); restore requires access to the SkyCD GitHub Packages feed.
+- Development setup: the current .NET SDK; check out [SkyCD](https://github.com/SkyCD/SkyCD) at `main` under `.host/SkyCD` (or point the MSBuild property `SkyCDHostRoot` at that checkout); restore requires access to the SkyCD GitHub Packages feed.
 - Build and test: `dotnet build SkyCD.Plugin.Feature.MCP.slnx -c Release` and `dotnet test SkyCD.Plugin.Feature.MCP.slnx -c Release --no-build`.
 
 The plugin is released under the BSD 2-Clause License; see [LICENSE](LICENSE).
