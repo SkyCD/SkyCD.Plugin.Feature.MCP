@@ -7,10 +7,16 @@ window:
     server_url: Serverio URL
     copy_url: Kopijuoti URL
     stopped: MCP serveris sustabdytas.
-    exposed_tools: Pasiekiami įrankiai
+    exposed_tools: MCP įrankiai
+    exposed_summary: "Pasiekiama įrankių: {0} iš {1}"
+    no_matching_tools: Atitinkančių įrankių nėra.
     search_tools: Ieškoti įrankių
     select_all: Pažymėti visus
     clear_all: Atžymėti visus
 message:
   options:
     invalid_port: Įveskite prievadą nuo 1 iki 65535.
+column:
+  options:
+    tool_name: Pavadinimas
+    tool_description: Aprašymas

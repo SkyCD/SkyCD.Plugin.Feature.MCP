@@ -103,7 +103,8 @@ internal sealed class McpServerHost(ILogger logger)
         var builder = WebApplication.CreateSlimBuilder();
         builder.WebHost.UseSetting(WebHostDefaults.ServerUrlsKey, rootUrl);
 
-        var commands = await bridge.ListCommandsAsync(cancellationToken).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+        var commands = bridge.AvailableCommands;
         var descriptors = commands.Select(command => new McpToolDescriptor(command, desiredBaseUrl));
         // Disabled tools must be neither advertised nor invokable, so the legacy endpoints share this list.
         var exposedDescriptors = FilterExposedTools(descriptors, exposed);

@@ -31,7 +31,10 @@ public sealed class McpServerCapability
     }
 
     public IReadOnlyList<PluginConfigurationDescriptor> Configurations =>
-        [new("server", translations.Get("window.options.title"), translations.Get("window.options.group"))];
+        [
+            new("server", translations.Get("window.options.title"), translations.Get("window.options.group")),
+            new("tools", translations.Get("window.options.exposed_tools"), translations.Get("window.options.group"), 1)
+        ];
 
     public void ApplySettings(IReadOnlyDictionary<string, string?> values)
         => Volatile.Write(ref settings, McpSettings.Read(values));
@@ -47,12 +50,36 @@ public sealed class McpServerCapability
     public Task DeactivateAsync(CancellationToken cancellationToken = default)
         => server.StopAsync(cancellationToken);
 
-    public async Task<PluginConfigurationPage> CreatePageAsync(PluginConfigurationRequest request,
+    public Task<PluginConfigurationPage> CreatePageAsync(PluginConfigurationRequest request,
         CancellationToken cancellationToken = default)
     {
-        var available = await commands.ListCommandsAsync(cancellationToken).ConfigureAwait(false);
-        var draft = new McpOptionsDraft(McpSettings.Read(request.CurrentSettings), available, server.BaseUrl, translations.Get);
-        return new PluginConfigurationPage(() => new McpOptionsView { DataContext = draft },
-            _ => Task.FromResult(draft.Save()));
+        cancellationToken.ThrowIfCancellationRequested();
+        var isToolsPage = request.ConfigurationId == "tools";
+        var available = isToolsPage ? commands.AvailableCommands : [];
+        var draft = new McpOptionsDraft(McpSettings.Read(request.CurrentSettings), available, server.BaseUrl,
+            translations.Get, translations.Format);
+        return Task.FromResult(new PluginConfigurationPage(() => isToolsPage
+                ? new McpToolsView { DataContext = draft }
+                : new McpOptionsView { DataContext = draft },
+            _ => Task.FromResult(SavePage(request.CurrentSettings, draft, isToolsPage))));
+    }
+
+    private static PluginConfigurationResult SavePage(IReadOnlyDictionary<string, string?> original,
+        McpOptionsDraft draft, bool isToolsPage)
+    {
+        var result = draft.Save();
+        if (!result.Success)
+        {
+            return result;
+        }
+
+        string[] keys = isToolsPage ? ["exposed_tools"] : ["enabled", "port"];
+        var settings = new Dictionary<string, string?>(original, System.StringComparer.OrdinalIgnoreCase);
+        foreach (var key in keys)
+        {
+            settings[key] = result.Settings[key];
+        }
+
+        return new PluginConfigurationResult { Success = true, Settings = settings };
     }
 }

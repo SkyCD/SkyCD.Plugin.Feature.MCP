@@ -9,13 +9,12 @@ namespace SkyCD.Plugin.Feature.MCP.Tests;
 
 internal sealed class TestTools : ICliCommandService
 {
-    public Task<IReadOnlyList<CliCommandDescriptor>> ListCommandsAsync(CancellationToken cancellationToken = default)
-        => Task.FromResult<IReadOnlyList<CliCommandDescriptor>>(
+    public IReadOnlyList<CliCommandDescriptor> AvailableCommands =>
         [
             Describe("open", "file", "format"),
             Describe("convert", "format", "in", "in-format", "out", "overwrite"),
             Describe("plugins list")
-        ]);
+        ];
 
     public Task<CliCommandResult> ExecuteAsync(string commandPath,
         IReadOnlyDictionary<string, JsonNode?>? input = null, CancellationToken cancellationToken = default)

@@ -13,14 +13,16 @@ internal sealed class McpOptionsDraft : INotifyPropertyChanged
     private readonly McpSettings original;
     private readonly IReadOnlyList<McpToolOption> options;
     private readonly Func<string, string> translate;
+    private readonly Func<string, object[], string>? format;
     private bool? allSelection;
     private string search = string.Empty;
 
     public McpOptionsDraft(McpSettings settings, IReadOnlyList<CliCommandDescriptor> commands, string? activeUrl,
-        Func<string, string> translate)
+        Func<string, string> translate, Func<string, object[], string>? format = null)
     {
         original = settings;
         this.translate = translate;
+        this.format = format;
         Enabled = settings.Enabled;
         Port = settings.Port;
         ActiveUrl = activeUrl;
@@ -28,6 +30,10 @@ internal sealed class McpOptionsDraft : INotifyPropertyChanged
         options = commands.Select(command => new McpToolOption(McpToolDescriptor.GetName(command.CommandPath),
                 command.Description, exposed is null || exposed.Contains(McpToolDescriptor.GetName(command.CommandPath))))
             .OrderBy(option => option.Name, StringComparer.OrdinalIgnoreCase).ToArray();
+        foreach (var option in options)
+        {
+            option.PropertyChanged += (_, _) => Notify(nameof(ExposedSummary));
+        }
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -36,7 +42,12 @@ internal sealed class McpOptionsDraft : INotifyPropertyChanged
     public string ServerUrlLabel => translate("window.options.server_url");
     public string CopyUrlLabel => translate("window.options.copy_url");
     public string StoppedLabel => translate("window.options.stopped");
-    public string ExposedToolsLabel => translate("window.options.exposed_tools");
+    public string NameLabel => translate("column.options.tool_name");
+    public string DescriptionLabel => translate("column.options.tool_description");
+    public string NoMatchingToolsLabel => translate("window.options.no_matching_tools");
+    public string ExposedSummary => format?.Invoke("window.options.exposed_summary",
+        [options.Count(option => option.IsExposed), options.Count]) ?? string.Empty;
+    public bool ShowNoMatchingTools => !VisibleTools.Any();
     public string SearchToolsLabel => translate("window.options.search_tools");
     public string SelectAllLabel => translate("window.options.select_all");
     public string ClearAllLabel => translate("window.options.clear_all");
@@ -51,7 +62,8 @@ internal sealed class McpOptionsDraft : INotifyPropertyChanged
         set
         {
             search = value ?? string.Empty;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VisibleTools)));
+            Notify(nameof(VisibleTools));
+            Notify(nameof(ShowNoMatchingTools));
         }
     }
 
@@ -67,6 +79,8 @@ internal sealed class McpOptionsDraft : INotifyPropertyChanged
             option.IsExposed = enabled;
         }
     }
+
+    private void Notify(string property) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
 
     public PluginConfigurationResult Save()
     {

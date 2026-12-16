@@ -8,6 +8,8 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
     <PackageReference Include="SkyCD.SDK" Version="[3.0.0-alpha.84]" />
+    <PackageReference Include="SkyCD.UI.Components" Version="[0.1.0-alpha.15]" />
+    <PackageReference Include="IconPacks.Avalonia" Version="2.0.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1" />
     <ProjectReference Include="../../src/SkyCD.Plugin.Feature.MCP/SkyCD.Plugin.Feature.MCP.csproj" />

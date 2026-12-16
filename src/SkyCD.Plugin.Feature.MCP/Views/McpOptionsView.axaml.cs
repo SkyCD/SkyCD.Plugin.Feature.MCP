@@ -9,10 +9,6 @@ public partial class McpOptionsView : UserControl
 {
     public McpOptionsView() => InitializeComponent();
 
-    private void SelectAll(object? sender, RoutedEventArgs args) => (DataContext as McpOptionsDraft)?.SetAll(true);
-
-    private void ClearAll(object? sender, RoutedEventArgs args) => (DataContext as McpOptionsDraft)?.SetAll(false);
-
     private async void CopyUrl(object? sender, RoutedEventArgs args)
     {
         if (DataContext is McpOptionsDraft { ActiveUrl: { } url } &&
