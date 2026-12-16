@@ -26,4 +26,4 @@ jobs:
       publish: true
       display-name: 'MCP Server'
       package-id: SkyCD.Plugin.Feature.MCP
-      min-host-version: 3.0.4
+      min-host-version: '3.0.0'
