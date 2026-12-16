@@ -15,7 +15,7 @@ using SkyCD.SDK.Services;
 namespace SkyCD.Plugin.Feature.MCP;
 
 public sealed class McpServerCapability
-    : IActivatablePluginCapability, IPluginConfigurationCapability, IPluginSettingsConsumer, IStatusBarContribution
+    : IBackgroundService, IPluginConfigurationCapability, IPluginSettingsConsumer, IStatusBarContribution
 {
     private readonly StatusBarIcon statusIcon = new();
     private readonly McpServerHost server;
@@ -49,7 +49,7 @@ public sealed class McpServerCapability
         RefreshStatusIcon();
     }
 
-    public Task ActivateAsync(CancellationToken cancellationToken = default)
+    public Task StartAsync(CancellationToken cancellationToken = default)
     {
         var current = Volatile.Read(ref settings);
         return current.Enabled
@@ -57,7 +57,7 @@ public sealed class McpServerCapability
             : Task.CompletedTask;
     }
 
-    public Task DeactivateAsync(CancellationToken cancellationToken = default)
+    public Task StopAsync(CancellationToken cancellationToken = default)
         => server.StopAsync(cancellationToken);
 
     private void RefreshStatusIcon()
