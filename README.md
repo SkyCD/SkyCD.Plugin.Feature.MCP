@@ -6,7 +6,7 @@
 
 # MCP Server
 
-MCP Server lets an AI assistant work with your SkyCD catalog. It runs a small server on your own computer that speaks the Model Context Protocol — the way AI tools ask a program to do something — and offers it only the SkyCD commands you approve. The server listens on `127.0.0.1`, so catalog data stays on your machine. Once it is running, a connected assistant can list your file formats, open a catalog or convert one, using the same commands the SkyCD command line offers.
+AI assistant apps cannot see your SkyCD catalog on their own — MCP Server builds a small bridge so they can. The bridge speaks MCP (Model Context Protocol), the standard way AI apps ask programs on your computer to do things. You approve which SkyCD commands an assistant may use, and the bridge only listens on your own computer (`127.0.0.1`), so catalog data never leaves your machine. Once it is running, a connected assistant can, for example, list your file formats, open one of your catalogs, or convert it — doing the same jobs the SkyCD command line can do, but through conversation instead of typed commands.
 
 ![SkyCD Options dialog with the MCP Server page open](.github/images/SkyCD.Plugin.Feature.MCP-options.png)
 
@@ -31,8 +31,8 @@ The same package is published to the SkyCD marketplace feed and the SkyCD GitHub
 1. Enable the plugin, then open **Options → Artificial Intelligence (AI) → MCP Server**.
 2. Leave **Enable MCP server** on and keep the port at its default `8765`, or type a free port between 1 and 65535. Press **Save**.
 3. The page now shows **Server URL** `http://127.0.0.1:8765/mcp` with a **Copy URL** button, and an MCP icon appears in the SkyCD status bar. Hover it for "MCP server is running at http://127.0.0.1:8765/mcp", or "MCP server is stopped." when the server is off.
-4. Open **Options → Artificial Intelligence (AI) → MCP Tools**. The grid lists every JSON-capable command with its name and description; type in the search box to narrow it down, tick the ones you want to offer, and use the two icon buttons to select or clear everything at once. The line above the grid counts your choices, for example "6 of 14 tools exposed". Press **Save**.
-5. Point your MCP client at the copied URL, `http://127.0.0.1:8765/mcp`. Each exposed command arrives as a tool named after the command: `skycd.fileformats.list`, `skycd.open`, `skycd.convert`, and so on.
+4. Open **Options → Artificial Intelligence (AI) → MCP Tools**. The grid lists every command that can be offered to an assistant, with its name and description; type in the search box to narrow it down, tick the ones you want to offer, and use the two icon buttons to select or clear everything at once. The line above the grid counts your choices, for example "6 of 14 tools exposed". Press **Save**.
+5. In your AI assistant's MCP settings, point it at the copied URL, `http://127.0.0.1:8765/mcp`. Each exposed command arrives as a tool named after the command: `skycd.fileformats.list`, `skycd.open`, `skycd.convert`, and so on.
 
 Changing the port or the tool selection restarts the server, because the list of tools is fixed when it starts. For a quick manual check you can also open `http://127.0.0.1:8765/mcp/tools` in a browser to see the tools that are currently exposed.
 
@@ -45,7 +45,7 @@ Both pages live under **Options → Artificial Intelligence (AI)**.
 - **Enable MCP server** — on by default. Turns the server off without uninstalling the plugin; the status icon then reports the server as stopped.
 - **Show MCP status icon** — on by default. Shows or hides the MCP icon in the status bar.
 - **Port** — 1 to 65535, default `8765`. Change it when another program already uses the port. Saving an out-of-range value reports "Enter a port from 1 to 65535."
-- **Server URL** with **Copy URL** — visible only while the server runs, so you can paste the endpoint into your MCP client.
+- **Server URL** with **Copy URL** — visible only while the server runs, so you can paste the address into your AI app.
 
 **MCP Tools**
 
