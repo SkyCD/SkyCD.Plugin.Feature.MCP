@@ -34,7 +34,8 @@ internal sealed class TestTools : ICliCommandService
         return Task.FromException<JsonNode?>(new CliCommandExecutionException(commandPath, 2, "/private/path",
             input?.ContainsKey("file") == true
                 ? "The specified catalog file does not exist."
-                : "Provide the required file argument."));
+                : "Provide the required file argument.",
+            jsonOutput: input?.ContainsKey("file") == true ? new JsonObject { ["error"] = "missing_file" } : null));
     }
 
     private static CliCommandDescriptor Describe(string command, params string[] arguments)

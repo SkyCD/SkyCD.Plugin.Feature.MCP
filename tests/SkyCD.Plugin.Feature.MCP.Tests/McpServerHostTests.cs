@@ -306,6 +306,24 @@ public sealed class McpServerHostTests
         Assert.Null(payload?["data"]);
     }
 
+    [Fact]
+    public async Task LegacyToolCall_IncludesJsonOutputOnFailure()
+    {
+        using var host = CreateHost();
+        host.UpdateConfiguration(enabled: true, GetFreeTcpPort(), ["skycd.open"]);
+        await host.ApplyConfigurationAsync();
+
+        using var client = new HttpClient();
+        using var request = new StringContent("""{"input":{"file":"missing.ascd"}}""",
+            System.Text.Encoding.UTF8, "application/json");
+        using var response = await client.PostAsync($"{host.BaseUrl}/tools/open", request);
+        var payload = JsonNode.Parse(await response.Content.ReadAsStringAsync());
+
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(2, payload?["exitCode"]?.GetValue<int>());
+        Assert.Equal("missing_file", payload?["data"]?["error"]?.GetValue<string>());
+    }
+
     private static TestServer CreateHost() => new();
 
     private static async Task<IReadOnlyList<string>> GetLegacyToolsAsync(HttpClient client, string baseUrl)

@@ -181,7 +181,7 @@ internal sealed class McpServerHost(ILogger logger)
                     {
                         success = false,
                         exitCode = exception.ExitCode,
-                        data = (JsonNode?)null,
+                        data = exception.JsonOutput,
                         error = exception.Diagnostic
                     });
                 }
