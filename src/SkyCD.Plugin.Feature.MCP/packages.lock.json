@@ -78,7 +78,7 @@
         "type": "Direct",
         "requested": "[3.0.0-alpha.86, 3.0.0-alpha.86]",
         "resolved": "3.0.0-alpha.86",
-        "contentHash": "hjk8u+0l4BGXAFjen4yEcDiUmsWBsVnfRMFUNpPK3KPTsjsL4uMnmEplsZD2mQB4LluZZ/m1bx5AxhDyPOagxQ=="
+        "contentHash": "NVzs3DF9DGue8JtzQuv4Vk9khsFLpMfcGhJqiOd+ihwlI0mbqa8yRoIEIkiOm3W1vmSYl5oTuGc0pBAPy5UJTA=="
       },
       "SkyCD.UI.Components": {
         "type": "Direct",
