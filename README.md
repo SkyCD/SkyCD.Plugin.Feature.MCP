@@ -6,7 +6,7 @@
 
 # MCP Server
 
-AI assistant apps cannot see your SkyCD catalog on their own — MCP Server builds a small bridge so they can. The bridge speaks MCP (Model Context Protocol), the standard way AI apps ask programs on your computer to do things. You approve which SkyCD commands an assistant may use, and the bridge only listens on your own computer (`127.0.0.1`), so catalog data never leaves your machine. Once it is running, a connected assistant can, for example, list your file formats, open one of your catalogs, or convert it — doing the same jobs the SkyCD command line can do, but through conversation instead of typed commands.
+AI assistant apps cannot see your SkyCD catalog on their own. MCP Server builds a small bridge so they can. The bridge speaks MCP (Model Context Protocol), the standard way AI apps ask programs on your computer to do things. You approve which SkyCD commands an assistant may use, and the bridge only listens on your own computer (`127.0.0.1`), so catalog data never leaves your machine. Once it is running, a connected assistant can list your file formats, open one of your catalogs, or convert it. Those are the same jobs the SkyCD command line can do, but through conversation instead of typed commands.
 
 ![SkyCD Options dialog with the MCP Server page open](.github/images/SkyCD.Plugin.Feature.MCP-options.png)
 
@@ -21,7 +21,7 @@ AI assistant apps cannot see your SkyCD catalog on their own — MCP Server buil
 ### Manual installation
 
 1. Download the latest `SkyCD.Plugin.Feature.MCP.<version>.nupkg` from the [releases page](https://github.com/SkyCD/SkyCD.Plugin.Feature.MCP/releases).
-2. A `.nupkg` file is a ZIP archive. Extract it and copy everything from its `lib/net10.0` folder into a new folder under your SkyCD plugin folder (set under **Options → Plugins → Plugin folder**). Keep `SkyCD.Plugin.Feature.MCP.dll`, its `.deps.json` and the bundled `ModelContextProtocol*.dll` files together in that folder — the server needs them.
+2. A `.nupkg` file is a ZIP archive. Extract it and copy everything from its `lib/net10.0` folder into a new folder under your SkyCD plugin folder (set under **Options → Plugins → Plugin folder**). Keep `SkyCD.Plugin.Feature.MCP.dll`, its `.deps.json` and the bundled `ModelContextProtocol*.dll` files together in that folder; the server needs them.
 3. In **Options → Plugins**, rescan the plugin folder if SkyCD does not pick the plugin up.
 
 The same package is published to the SkyCD marketplace feed and the SkyCD GitHub Packages feed; the releases page lists every version.
@@ -42,16 +42,16 @@ Both pages live under **Options → Artificial Intelligence (AI)**.
 
 **MCP Server**
 
-- **Enable MCP server** — on by default. Turns the server off without uninstalling the plugin; the status icon then reports the server as stopped.
-- **Show MCP status icon** — on by default. Shows or hides the MCP icon in the status bar.
-- **Port** — 1 to 65535, default `8765`. Change it when another program already uses the port. Saving an out-of-range value reports "Enter a port from 1 to 65535."
-- **Server URL** with **Copy URL** — visible only while the server runs, so you can paste the address into your AI app.
+- **Enable MCP server**: on by default. Turns the server off without uninstalling the plugin; the status icon then reports the server as stopped.
+- **Show MCP status icon**: on by default. Shows or hides the MCP icon in the status bar.
+- **Port**: 1 to 65535, default `8765`. Change it when another program already uses the port. Saving an out-of-range value reports "Enter a port from 1 to 65535."
+- **Server URL** with **Copy URL**: visible only while the server runs, so you can paste the address into your AI app.
 
 **MCP Tools**
 
-- **Search tools** — filters the list by command name or description.
-- Selection summary — how many of the available commands are exposed. Saving with every command ticked keeps future commands exposed too; unticking any command freezes the list to exactly the ones you ticked.
-- **Name** and **Description** columns — the tool name an MCP client will see, and what the command does.
+- **Search tools**: filters the list by command name or description.
+- Selection summary: how many of the available commands are exposed. Saving with every command ticked keeps future commands exposed too; unticking any command freezes the list to exactly the ones you ticked.
+- **Name** and **Description** columns: the tool name your AI app will see, and what the command does.
 
 ## Contributing
 
