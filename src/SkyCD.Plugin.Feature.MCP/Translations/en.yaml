@@ -3,9 +3,11 @@ window:
     title: MCP Server
     group: Artificial Intelligence (AI)
     enable: Enable MCP server
+    show_status_icon: Show MCP status icon
     port: Port
     server_url: Server URL
     copy_url: Copy URL
+    running: "MCP server is running at {0}"
     stopped: MCP server is stopped.
     exposed_tools: MCP Tools
     exposed_summary: "{0} of {1} tools exposed"

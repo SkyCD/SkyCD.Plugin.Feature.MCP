@@ -3,9 +3,11 @@ window:
     title: MCP serveris
     group: Dirbtinis intelektas (AI)
     enable: Įjungti MCP serverį
+    show_status_icon: Rodyti MCP būsenos piktogramą
     port: Prievadas
     server_url: Serverio URL
     copy_url: Kopijuoti URL
+    running: "MCP serveris veikia adresu {0}"
     stopped: MCP serveris sustabdytas.
     exposed_tools: MCP įrankiai
     exposed_summary: "Pasiekiama įrankių: {0} iš {1}"

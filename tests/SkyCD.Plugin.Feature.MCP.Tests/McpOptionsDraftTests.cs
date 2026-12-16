@@ -37,10 +37,12 @@ public sealed class McpOptionsDraftTests
         Assert.False(draft.Save().Success);
         draft.Port = 9100;
         draft.Enabled = false;
+        draft.ShowStatusIcon = false;
         var saved = draft.Save();
         Assert.True(saved.Success);
         Assert.Equal("9100", saved.Settings["port"]);
         Assert.Equal("False", saved.Settings["enabled"]);
+        Assert.Equal("False", saved.Settings["show_status_icon"]);
     }
 
     private static McpOptionsDraft CreateDraft(string[]? exposed) =>

@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace SkyCD.Plugin.Feature.MCP.Configuration;
 
-internal sealed record McpSettings(bool Enabled, int Port, IReadOnlyCollection<string>? ExposedTools)
+internal sealed record McpSettings(bool Enabled, int Port, IReadOnlyCollection<string>? ExposedTools, bool ShowStatusIcon = true)
 {
     public static McpSettings Read(IReadOnlyDictionary<string, string?> settings)
     {
@@ -22,12 +22,14 @@ internal sealed record McpSettings(bool Enabled, int Port, IReadOnlyCollection<s
             catch (JsonException) { tools = []; }
         }
 
-        return new McpSettings(enabled, port, tools);
+        var showStatusIcon = !bool.TryParse(settings.GetValueOrDefault("show_status_icon"), out var showIcon) || showIcon;
+        return new McpSettings(enabled, port, tools, showStatusIcon);
     }
 
     public Dictionary<string, string?> Write() => new()
     {
         ["enabled"] = Enabled.ToString(),
+        ["show_status_icon"] = ShowStatusIcon.ToString(),
         ["port"] = Port.ToString(CultureInfo.InvariantCulture),
         ["exposed_tools"] = ExposedTools is null ? null : JsonSerializer.Serialize(ExposedTools)
     };

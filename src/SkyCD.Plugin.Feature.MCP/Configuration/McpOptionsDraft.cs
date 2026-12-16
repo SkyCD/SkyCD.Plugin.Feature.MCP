@@ -24,6 +24,7 @@ internal sealed class McpOptionsDraft : INotifyPropertyChanged
         this.translate = translate;
         this.format = format;
         Enabled = settings.Enabled;
+        ShowStatusIcon = settings.ShowStatusIcon;
         Port = settings.Port;
         ActiveUrl = activeUrl;
         var exposed = settings.ExposedTools?.ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -51,7 +52,9 @@ internal sealed class McpOptionsDraft : INotifyPropertyChanged
     public string SearchToolsLabel => translate("window.options.search_tools");
     public string SelectAllLabel => translate("window.options.select_all");
     public string ClearAllLabel => translate("window.options.clear_all");
+    public string ShowStatusIconLabel => translate("window.options.show_status_icon");
     public bool Enabled { get; set; }
+    public bool ShowStatusIcon { get; set; }
     public int? Port { get; set; }
     public string? ActiveUrl { get; }
     public bool IsRunning => ActiveUrl is not null;
@@ -99,7 +102,7 @@ internal sealed class McpOptionsDraft : INotifyPropertyChanged
         return new PluginConfigurationResult
         {
             Success = true,
-            Settings = new McpSettings(Enabled, Port.Value, exposed).Write()
+            Settings = new McpSettings(Enabled, Port.Value, exposed, ShowStatusIcon).Write()
         };
     }
 }

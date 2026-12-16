@@ -5,6 +5,7 @@
              x:DataType="config:McpOptionsDraft">
     <StackPanel Spacing="{DynamicResource SkySpaceSm}">
         <CheckBox Content="{Binding EnableLabel}" IsChecked="{Binding Enabled, Mode=TwoWay}" />
+        <CheckBox Content="{Binding ShowStatusIconLabel}" IsChecked="{Binding ShowStatusIcon, Mode=TwoWay}" />
         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource SkySpaceSm}">
             <TextBlock Text="{Binding PortLabel}" VerticalAlignment="Center" />
             <NumericUpDown Grid.Column="1" Value="{Binding Port, Mode=TwoWay}"

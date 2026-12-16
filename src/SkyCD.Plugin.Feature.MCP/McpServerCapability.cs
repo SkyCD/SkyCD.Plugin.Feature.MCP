@@ -7,13 +7,14 @@ using SkyCD.Plugin.Feature.MCP.Views;
 using SkyCD.SDK.Capabilities;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Capabilities.Logging;
+using SkyCD.SDK.Capabilities.Ui;
 using SkyCD.SDK.Localization;
 using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Feature.MCP;
 
 public sealed class McpServerCapability
-    : IActivatablePluginCapability, IPluginConfigurationCapability, IPluginSettingsConsumer
+    : IActivatablePluginCapability, IPluginConfigurationCapability, IPluginSettingsConsumer, IStatusBarContribution
 {
     private readonly McpServerHost server;
     private readonly ICliCommandService commands;
@@ -49,6 +50,10 @@ public sealed class McpServerCapability
     public Task DeactivateAsync(CancellationToken cancellationToken = default)
         => server.StopAsync(cancellationToken);
 
+    public object? CreateStatusBarContent() => Volatile.Read(ref settings).ShowStatusIcon
+        ? new McpStatusView(() => server.BaseUrl, translations)
+        : null;
+
     public Task<PluginConfigurationPage> CreatePageAsync(PluginConfigurationRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -72,7 +77,7 @@ public sealed class McpServerCapability
             return result;
         }
 
-        string[] keys = isToolsPage ? ["exposed_tools"] : ["enabled", "port"];
+        string[] keys = isToolsPage ? ["exposed_tools"] : ["enabled", "port", "show_status_icon"];
         var settings = new Dictionary<string, string?>(original, System.StringComparer.OrdinalIgnoreCase);
         foreach (var key in keys)
         {
