@@ -22,4 +22,7 @@
     <PackageReference Include="IconPacks.Avalonia" Version="2.0.0" PrivateAssets="all" />
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="../../third-party-licenses/**" Pack="true" PackagePath="third-party-licenses/" />
+  </ItemGroup>
 </Project>
