@@ -55,7 +55,7 @@ Both pages live under **Options → Artificial Intelligence (AI)**.
 
 ## License
 
-[MIT](LICENSE). Bundled dependencies retain their own licenses:
+[BSD-2-Clause](LICENSE). Bundled dependencies retain their own licenses:
 
 - [ModelContextProtocol.AspNetCore](third-party-licenses/ModelContextProtocol.AspNetCore) (Apache-2.0)
 
