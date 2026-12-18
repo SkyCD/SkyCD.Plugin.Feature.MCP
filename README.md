@@ -53,6 +53,12 @@ Both pages live under **Options → Artificial Intelligence (AI)**.
 - Selection summary: how many of the available commands are exposed. Saving with every command ticked keeps future commands exposed too; unticking any command freezes the list to exactly the ones you ticked.
 - **Name** and **Description** columns: the tool name your AI app will see, and what the command does.
 
+## License
+
+[MIT](LICENSE). Bundled dependencies retain their own licenses:
+
+- [ModelContextProtocol.AspNetCore](third-party-licenses/ModelContextProtocol.AspNetCore) (Apache-2.0)
+
 ## Contributing
 
 - Report bugs and request features through [GitHub Issues](https://github.com/SkyCD/SkyCD.Plugin.Feature.MCP/issues).
