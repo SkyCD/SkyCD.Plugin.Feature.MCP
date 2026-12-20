@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Cli.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
