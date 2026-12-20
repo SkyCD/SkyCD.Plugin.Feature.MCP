@@ -4,7 +4,6 @@ using System.ComponentModel;
 using System.Linq;
 using SkyCD.Plugin.Feature.MCP.Models;
 using SkyCD.SDK.Capabilities.Cli;
-using SkyCD.SDK.Capabilities.Configuration;
 
 namespace SkyCD.Plugin.Feature.MCP.Configuration;
 
@@ -85,24 +84,21 @@ internal sealed class McpOptionsDraft : INotifyPropertyChanged
 
     private void Notify(string property) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
 
-    public PluginConfigurationResult Save()
-    {
-        if (Port is not (>= 1 and <= 65535))
-        {
-            return new PluginConfigurationResult { Success = false, Error = translate("message.options.invalid_port") };
-        }
+    public bool IsServerChanged => Enabled != original.Enabled || Port != original.Port || ShowStatusIcon != original.ShowStatusIcon;
+    public bool IsToolsChanged => !string.Equals(OriginalTools, SerializedTools, StringComparison.Ordinal);
+    private string? OriginalTools => original.Write()["exposed_tools"];
+    private string? SerializedTools => BuildSettings()?.Write()["exposed_tools"];
+    public string? ValidationError => Port is not (>= 1 and <= 65535) ? translate("message.options.invalid_port") : null;
 
+    public McpSettings? BuildSettings()
+    {
+        if (Port is not (>= 1 and <= 65535)) return null;
         var selected = options.Where(option => option.IsExposed).Select(option => option.Name);
         var exposeFuture = (allSelection ?? (original.ExposedTools is null)) && options.All(option => option.IsExposed);
         var unavailable = allSelection is null
             ? original.ExposedTools?.Except(options.Select(option => option.Name), StringComparer.OrdinalIgnoreCase) ?? []
             : [];
         var exposed = exposeFuture ? null : selected.Concat(unavailable).ToArray();
-
-        return new PluginConfigurationResult
-        {
-            Success = true,
-            Settings = new McpSettings(Enabled, Port.Value, exposed, ShowStatusIcon).Write()
-        };
+        return new McpSettings(Enabled, Port.Value, exposed, ShowStatusIcon);
     }
 }

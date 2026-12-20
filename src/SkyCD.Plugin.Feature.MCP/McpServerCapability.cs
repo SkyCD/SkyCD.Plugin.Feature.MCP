@@ -1,4 +1,7 @@
+using System;
 using System.Collections.Generic;
+using SkyCD.SDK.Collections;
+using Avalonia.Controls;
 using SkyCD.Plugin.Feature.MCP.Models;
 using System.Threading;
 using System.Threading.Tasks;
@@ -14,15 +17,16 @@ using SkyCD.SDK.Services;
 namespace SkyCD.Plugin.Feature.MCP;
 
 public sealed class McpServerCapability
-    : IPluginConfigurationCapability, IPluginSettingsConsumer, IStatusBarContribution
+    : IPluginConfigurationCapability, IStatusBarContribution, IDisposable
 {
     private readonly StatusBarIcon statusIcon = new();
     private readonly McpListenerTask server;
     private readonly ICliCommandService commands;
     private readonly ITranslationService translations;
-    private McpSettings settings = new(true, 8765, null);
+    private McpSettings settings = new();
+    private readonly IPluginSettingsCollection<McpSettings, string> storedSettings;
 
-    public McpServerCapability(McpListenerTask server, ICliCommandService commands, ITranslationService translations)
+    public McpServerCapability(McpListenerTask server, ICliCommandService commands, ITranslationService translations, IPluginDatabaseService database, IUserInterfaceService? userInterface = null)
     {
         this.server = server;
         this.commands = commands;
@@ -30,24 +34,33 @@ public sealed class McpServerCapability
         translations.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(McpServerCapability).Assembly,
             "SkyCD.Plugin.Feature.MCP.Translations."));
         Icons = [statusIcon];
+        storedSettings = database.GetSettingsCollection<McpSettings, string>();
+        ConfigurationPages = new Dictionary<string, IPluginConfigurationPage>
+        {
+            ["server"] = new OptionsPage(this, false, userInterface),
+            ["tools"] = new OptionsPage(this, true, userInterface)
+        };
+        OnSettingsChanged(this, storedSettings.Get());
+        storedSettings.Changed += OnSettingsChanged;
         server.StatusChanged += RefreshStatusIcon;
         RefreshStatusIcon();
     }
 
     public IReadOnlyList<StatusBarIcon> Icons { get; }
 
-    public IReadOnlyList<PluginConfigurationDescriptor> Configurations =>
-        [
-            new("server", translations.Get("window.options.title"), translations.Get("window.options.group")),
-            new("tools", translations.Get("window.options.exposed_tools"), translations.Get("window.options.group"), 1)
-        ];
+    public IReadOnlyDictionary<string, IPluginConfigurationPage> ConfigurationPages { get; }
 
-    public void ApplySettings(IReadOnlyDictionary<string, string?> values)
+    private void OnSettingsChanged(object? sender, McpSettings updated)
     {
-        var updated = McpSettings.Read(values);
         Volatile.Write(ref settings, updated);
         server.UpdateSettings(updated);
         RefreshStatusIcon();
+    }
+
+    public void Dispose()
+    {
+        storedSettings.Changed -= OnSettingsChanged;
+        server.StatusChanged -= RefreshStatusIcon;
     }
 
     private void RefreshStatusIcon()
@@ -60,36 +73,51 @@ public sealed class McpServerCapability
         statusIcon.IsVisible = Volatile.Read(ref settings).ShowStatusIcon;
     }
 
-    public Task<PluginConfigurationPage> CreatePageAsync(PluginConfigurationRequest request,
-        CancellationToken cancellationToken = default)
+    private sealed class OptionsPage(McpServerCapability plugin, bool isToolsPage, IUserInterfaceService? userInterface) : IPluginConfigurationPage
     {
-        cancellationToken.ThrowIfCancellationRequested();
-        var isToolsPage = request.ConfigurationId == "tools";
-        var available = isToolsPage ? commands.AvailableCommands : [];
-        var draft = new McpOptionsDraft(McpSettings.Read(request.CurrentSettings), available, server.BaseUrl,
-            translations.Get, translations.Format);
-        return Task.FromResult(new PluginConfigurationPage(() => isToolsPage
-                ? new McpToolsView { DataContext = draft }
-                : new McpOptionsView { DataContext = draft },
-            _ => Task.FromResult(SavePage(request.CurrentSettings, draft, isToolsPage))));
+        public string Title => plugin.translations.Get(isToolsPage ? "window.options.exposed_tools" : "window.options.title");
+        public string Group => plugin.translations.Get("window.options.group");
+        public int Order => isToolsPage ? 1 : 0;
+        public Task OpenAsync(CancellationToken cancellationToken = default) =>
+            userInterface?.AvailableConfigurationPages.TryGetValue($"plugin:skycd.mcp/{(isToolsPage ? "tools" : "server")}", out var page) == true
+                ? page.OpenAsync(cancellationToken) : Task.CompletedTask;
+        public Task<IPluginConfigurationPageInstance> CreatePageAsync(CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var available = isToolsPage ? plugin.commands.AvailableCommands : [];
+            var draft = new McpOptionsDraft(plugin.storedSettings.Get(), available, plugin.server.BaseUrl,
+                plugin.translations.Get, plugin.translations.Format);
+            return Task.FromResult<IPluginConfigurationPageInstance>(new Instance(plugin.storedSettings, draft, isToolsPage));
+        }
     }
 
-    private static PluginConfigurationResult SavePage(IReadOnlyDictionary<string, string?> original,
-        McpOptionsDraft draft, bool isToolsPage)
+    private sealed class Instance(IPluginSettingsCollection<McpSettings, string> storage, McpOptionsDraft draft,
+        bool isToolsPage) : IPluginConfigurationPageInstance
     {
-        var result = draft.Save();
-        if (!result.Success)
+        private Control? view;
+        private McpSettings? saved;
+        public object Content => view ??= isToolsPage ? new McpToolsView { DataContext = draft } : new McpOptionsView { DataContext = draft };
+        public bool IsChanged => saved is null ? isToolsPage ? draft.IsToolsChanged : draft.IsServerChanged
+            : isToolsPage ? saved.Write()["exposed_tools"] != draft.BuildSettings()?.Write()["exposed_tools"]
+            : saved.Enabled != draft.Enabled || saved.Port != draft.Port || saved.ShowStatusIcon != draft.ShowStatusIcon;
+        public Task<bool> ValidateAsync(CancellationToken cancellationToken = default)
         {
-            return result;
+            cancellationToken.ThrowIfCancellationRequested();
+            var error = isToolsPage ? null : draft.ValidationError;
+            if (view is McpOptionsView options && options.FindControl<NumericUpDown>("PortInput") is { } port)
+                DataValidationErrors.SetErrors(port, error is null ? null : new[] { error });
+            return Task.FromResult(error is null);
         }
-
-        string[] keys = isToolsPage ? ["exposed_tools"] : ["enabled", "port", "show_status_icon"];
-        var settings = new Dictionary<string, string?>(original, System.StringComparer.OrdinalIgnoreCase);
-        foreach (var key in keys)
+        public Task CommitAsync(CancellationToken cancellationToken = default)
         {
-            settings[key] = result.Settings[key];
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!IsChanged) return Task.CompletedTask;
+            var updated = draft.BuildSettings() ?? throw new InvalidOperationException(draft.ValidationError);
+            var current = storage.Get();
+            storage.Save(isToolsPage ? current with { ExposedTools = updated.ExposedTools }
+                : current with { Enabled = updated.Enabled, Port = updated.Port, ShowStatusIcon = updated.ShowStatusIcon });
+            saved = updated;
+            return Task.CompletedTask;
         }
-
-        return new PluginConfigurationResult { Success = true, Settings = settings };
     }
 }

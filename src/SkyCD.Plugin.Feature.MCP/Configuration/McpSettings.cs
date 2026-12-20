@@ -2,11 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text.Json;
+using SkyCD.SDK.Models;
+using System.Text.Json.Serialization;
 
 namespace SkyCD.Plugin.Feature.MCP.Configuration;
 
-internal sealed record McpSettings(bool Enabled, int Port, IReadOnlyCollection<string>? ExposedTools, bool ShowStatusIcon = true)
+internal sealed record McpSettings(bool Enabled, int Port, [property: JsonPropertyName("exposed_tools")] IReadOnlyCollection<string>? ExposedTools, [property: JsonPropertyName("show_status_icon")] bool ShowStatusIcon = true) : IModel<string>
 {
+    public McpSettings() : this(true, 8765, null) { }
+    public string Id => "settings";
+
     public static McpSettings Read(IReadOnlyDictionary<string, string?> settings)
     {
         var enabled = !bool.TryParse(settings.GetValueOrDefault("enabled"), out var parsed) || parsed;

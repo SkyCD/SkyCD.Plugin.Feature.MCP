@@ -7,7 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
-    <PackageReference Include="SkyCD.SDK" Version="[3.0.0-alpha.86]" />
+    <PackageReference Include="SkyCD.SDK" Version="[3.0.0-alpha.103]" />
     <PackageReference Include="SkyCD.UI.Components" Version="[0.1.0-alpha.16]" />
     <PackageReference Include="IconPacks.Avalonia" Version="2.0.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
