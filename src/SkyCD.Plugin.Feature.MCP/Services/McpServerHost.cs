@@ -14,7 +14,7 @@ using Microsoft.Extensions.Hosting;
 using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
-using SkyCD.SDK.Capabilities.Logging;
+using Microsoft.Extensions.Logging;
 using SkyCD.SDK.Capabilities.Cli;
 using SkyCD.SDK.Services;
 using SkyCD.Plugin.Feature.MCP.Models;
@@ -91,7 +91,7 @@ internal sealed class McpServerHost(ILogger logger)
             }
             catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
             {
-                logger.Log(PluginLogLevel.Error, $"Failed to start the MCP server on port {port}: {exception.Message}");
+                logger.LogError("Failed to start the MCP server on port {Port}: {ErrorMessage}", port, exception.Message);
                 await StopInternalAsync(cancellationToken).ConfigureAwait(false);
                 if (propagateFailure)
                 {
@@ -274,11 +274,11 @@ internal sealed class McpServerHost(ILogger logger)
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
-            logger.Log(PluginLogLevel.Warning, $"The MCP server did not stop within {ShutdownTimeout}.");
+            logger.LogWarning("The MCP server did not stop within {ShutdownTimeout}.", ShutdownTimeout);
         }
         catch (Exception exception)
         {
-            logger.Log(PluginLogLevel.Error, $"The MCP server failed to stop cleanly. {exception.Message}");
+            logger.LogError("The MCP server failed to stop cleanly. {ErrorMessage}", exception.Message);
         }
 
         await DisposeApplicationAsync(app, cts.Token).ConfigureAwait(false);
@@ -292,11 +292,11 @@ internal sealed class McpServerHost(ILogger logger)
             catch (TimeoutException)
             {
                 ObserveFailure(running);
-                logger.Log(PluginLogLevel.Debug, $"The MCP server shutdown task did not complete within {ShutdownTimeout}.");
+                logger.LogDebug("The MCP server shutdown task did not complete within {ShutdownTimeout}.", ShutdownTimeout);
             }
             catch (Exception exception)
             {
-                logger.Log(PluginLogLevel.Debug, $"The MCP server shutdown task faulted. {exception.Message}");
+                logger.LogDebug("The MCP server shutdown task faulted. {ErrorMessage}", exception.Message);
             }
         }
     }
@@ -318,16 +318,16 @@ internal sealed class McpServerHost(ILogger logger)
         catch (TimeoutException)
         {
             ObserveFailure(disposeTask);
-            logger.Log(PluginLogLevel.Warning, $"Disposing the MCP server timed out after {ShutdownTimeout}.");
+            logger.LogWarning("Disposing the MCP server timed out after {ShutdownTimeout}.", ShutdownTimeout);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             ObserveFailure(disposeTask);
-            logger.Log(PluginLogLevel.Warning, $"Disposing the MCP server was cancelled after {ShutdownTimeout}.");
+            logger.LogWarning("Disposing the MCP server was cancelled after {ShutdownTimeout}.", ShutdownTimeout);
         }
         catch (Exception exception)
         {
-            logger.Log(PluginLogLevel.Error, $"The MCP server failed to dispose cleanly. {exception.Message}");
+            logger.LogError("The MCP server failed to dispose cleanly. {ErrorMessage}", exception.Message);
         }
     }
 

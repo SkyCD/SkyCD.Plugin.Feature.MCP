@@ -17,6 +17,7 @@
     <InternalsVisibleTo Include="SkyCD.Plugin.Feature.MCP.Tests" />
     <EmbeddedResource Include="Translations/*.yaml;Assets/*.png" />
     <PackageReference Include="SkyCD.SDK" Version="[3.0.0-alpha.103]" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
     <PackageReference Include="Avalonia" Version="12.1.6" PrivateAssets="all" />
     <PackageReference Include="SkyCD.UI.Components" Version="[0.1.0-alpha.16]" PrivateAssets="all" />
     <PackageReference Include="IconPacks.Avalonia" Version="2.0.0" PrivateAssets="all" />
