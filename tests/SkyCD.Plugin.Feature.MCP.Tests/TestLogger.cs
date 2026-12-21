@@ -1,12 +1,16 @@
-using SkyCD.SDK.Capabilities.Logging;
+using System;
+using Microsoft.Extensions.Logging;
 
 namespace SkyCD.Plugin.Feature.MCP.Tests;
 
 internal sealed class TestLogger : ILogger
 {
-    public PluginLogLevel MinimumLevel => PluginLogLevel.None;
+    public bool IsEnabled(LogLevel level) => false;
 
-    public bool IsEnabled(PluginLogLevel level) => false;
+    public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
 
-    public void Log(PluginLogLevel level, string message) { }
+    public void Log<TState>(LogLevel level, EventId eventId, TState state, Exception? exception,
+        Func<TState, Exception?, string> formatter)
+    {
+    }
 }

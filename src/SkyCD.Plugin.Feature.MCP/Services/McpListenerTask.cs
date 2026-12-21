@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.MCP.Configuration;
 using SkyCD.Plugin.Feature.MCP.Exceptions;
-using SkyCD.SDK.Capabilities.Logging;
+using Microsoft.Extensions.Logging;
 using SkyCD.SDK.Plugins;
 using SkyCD.SDK.Services;
 
