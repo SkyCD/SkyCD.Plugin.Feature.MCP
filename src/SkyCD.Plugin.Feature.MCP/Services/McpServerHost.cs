@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Cli.Exceptions;
+using SkyCD.SDK.Console.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,8 +15,7 @@ using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using Microsoft.Extensions.Logging;
-using SkyCD.SDK.Capabilities.Cli;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Console;
 using SkyCD.Plugin.Feature.MCP.Models;
 
 namespace SkyCD.Plugin.Feature.MCP.Services;
@@ -64,7 +63,7 @@ internal sealed class McpServerHost(ILogger logger)
     }
 
     public async Task ApplyConfigurationAsync(int port, IReadOnlyCollection<string>? exposedTools,
-        ICliCommandService tools, CancellationToken cancellationToken, bool propagateFailure = false)
+        IConsoleCommandService tools, CancellationToken cancellationToken, bool propagateFailure = false)
     {
         port = Math.Clamp(port, 1, 65535);
         var exposed = exposedTools is null ? null : new HashSet<string>(exposedTools, StringComparer.OrdinalIgnoreCase);
@@ -119,7 +118,7 @@ internal sealed class McpServerHost(ILogger logger)
     }
 
     private async Task StartInternalAsync(int port, string desiredBaseUrl, IReadOnlySet<string>? exposed,
-        ICliCommandService bridge, CancellationToken cancellationToken)
+        IConsoleCommandService bridge, CancellationToken cancellationToken)
     {
         var rootUrl = $"http://127.0.0.1:{port}";
         var builder = WebApplication.CreateSlimBuilder();
@@ -196,7 +195,7 @@ internal sealed class McpServerHost(ILogger logger)
                         error = (string?)null
                     }, JsonOptions);
                 }
-                catch (CliCommandExecutionException exception)
+                catch (ConsoleCommandExecutionException exception)
                 {
                     return Results.BadRequest(new
                     {
@@ -338,7 +337,7 @@ internal sealed class McpServerHost(ILogger logger)
             TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
             TaskScheduler.Default);
 
-    private static McpServerTool CreateTool(ICliCommandService bridge, McpToolDescriptor descriptor)
+    private static McpServerTool CreateTool(IConsoleCommandService bridge, McpToolDescriptor descriptor)
     {
         Func<RequestContext<CallToolRequestParams>, CancellationToken, Task<object?>> del =
             (request, cancellationToken) => InvokeBridgeToolAsync(bridge, descriptor.CommandPath, request, cancellationToken);
@@ -353,7 +352,7 @@ internal sealed class McpServerHost(ILogger logger)
         return tool;
     }
 
-    private static async Task<object?> InvokeBridgeToolAsync(ICliCommandService bridge, string commandPath,
+    private static async Task<object?> InvokeBridgeToolAsync(IConsoleCommandService bridge, string commandPath,
         RequestContext<CallToolRequestParams> request, CancellationToken cancellationToken)
     {
         var arguments = request.Params?.Arguments;
@@ -374,7 +373,7 @@ internal sealed class McpServerHost(ILogger logger)
             var output = await bridge.ExecuteAsync(commandPath, input, cancellationToken);
             return ToToolOutput(commandPath, output);
         }
-        catch (CliCommandExecutionException exception) when (exception.ClientMessage is not null)
+        catch (ConsoleCommandExecutionException exception) when (exception.ClientMessage is not null)
         {
             throw new McpException(exception.ClientMessage);
         }

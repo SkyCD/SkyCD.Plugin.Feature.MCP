@@ -1,9 +1,9 @@
 using System.Text.Json.Nodes;
-using SkyCD.SDK.Capabilities.Cli;
+using SkyCD.SDK.Console;
 
 namespace SkyCD.Plugin.Feature.MCP.Models;
 
-internal sealed class McpToolDescriptor(CliCommandDescriptor command, string baseUrl)
+internal sealed class McpToolDescriptor(ConsoleCommandDescriptor command, string baseUrl)
 {
     public string Name { get; } = GetName(command.CommandPath);
     public string Url { get; } = $"{baseUrl}/tools/{command.CommandPath.Replace(' ', '/')}";

@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using SkyCD.SDK.Collections;
+using SkyCD.SDK.Database.PluginData;
 using Avalonia.Controls;
 using SkyCD.Plugin.Feature.MCP.Models;
 using System.Threading;
@@ -8,25 +8,26 @@ using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.MCP.Configuration;
 using SkyCD.Plugin.Feature.MCP.Services;
 using SkyCD.Plugin.Feature.MCP.Views;
-using SkyCD.SDK.Capabilities;
-using SkyCD.SDK.Capabilities.Configuration;
-using SkyCD.SDK.Capabilities.Ui;
+
+using SkyCD.SDK.UI.Configuration;
+using SkyCD.SDK.UI.StatusBar;
 using SkyCD.SDK.Localization;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Console;
+using SkyCD.SDK.UI;
 
 namespace SkyCD.Plugin.Feature.MCP;
 
 public sealed class McpServerCapability
-    : IPluginConfigurationCapability, IStatusBarContribution, IDisposable
+    : IPluginConfigurationCapability, IStatusBarContributionCapability, IDisposable
 {
     private readonly StatusBarIcon statusIcon = new();
     private readonly McpListenerTask server;
-    private readonly ICliCommandService commands;
+    private readonly IConsoleCommandService commands;
     private readonly ITranslationService translations;
     private McpSettings settings = new();
     private readonly IPluginSettingsCollection<McpSettings, string> storedSettings;
 
-    public McpServerCapability(McpListenerTask server, ICliCommandService commands, ITranslationService translations, IPluginDatabaseService database, IUserInterfaceService? userInterface = null)
+    public McpServerCapability(McpListenerTask server, IConsoleCommandService commands, ITranslationService translations, IPluginDatabaseService database, IUserInterfaceService? userInterface = null)
     {
         this.server = server;
         this.commands = commands;

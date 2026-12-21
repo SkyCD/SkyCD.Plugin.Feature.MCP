@@ -5,11 +5,11 @@ using SkyCD.Plugin.Feature.MCP.Configuration;
 using SkyCD.Plugin.Feature.MCP.Exceptions;
 using Microsoft.Extensions.Logging;
 using SkyCD.SDK.Plugins;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Console;
 
 namespace SkyCD.Plugin.Feature.MCP.Services;
 
-public sealed class McpListenerTask(ILogger logger, ICliCommandService commands) : IBackgroundTask
+public sealed class McpListenerTask(ILogger logger, IConsoleCommandService commands) : IBackgroundTask
 {
     private readonly McpServerHost server = new(logger);
     private McpSettings settings = new(true, 8765, null);

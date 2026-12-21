@@ -1,17 +1,16 @@
-using SkyCD.SDK.Capabilities.Cli.Exceptions;
+using SkyCD.SDK.Console.Exceptions;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Cli;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.Console;
 
 namespace SkyCD.Plugin.Feature.MCP.Tests;
 
-internal sealed class TestTools : ICliCommandService
+internal sealed class TestTools : IConsoleCommandService
 {
-    public IReadOnlyList<CliCommandDescriptor> AvailableCommands =>
+    public IReadOnlyList<ConsoleCommandDescriptor> AvailableCommands =>
         [
             Describe("open", "file", "format"),
             Describe("convert", "format", "in", "in-format", "out", "overwrite"),
@@ -32,14 +31,14 @@ internal sealed class TestTools : ICliCommandService
             return Task.FromResult<JsonNode?>(new JsonObject());
         }
 
-        return Task.FromException<JsonNode?>(new CliCommandExecutionException(commandPath, 2, "/private/path",
+        return Task.FromException<JsonNode?>(new ConsoleCommandExecutionException(commandPath, 2, "/private/path",
             input?.ContainsKey("file") == true
                 ? "The specified catalog file does not exist."
                 : "Provide the required file argument.",
             jsonOutput: input?.ContainsKey("file") == true ? new JsonObject { ["error"] = "missing_file" } : null));
     }
 
-    private static CliCommandDescriptor Describe(string command, params string[] arguments)
+    private static ConsoleCommandDescriptor Describe(string command, params string[] arguments)
         => new(command, null,
             new JsonObject
             {

@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 using SkyCD.Plugin.Feature.MCP.Configuration;
-using SkyCD.SDK.Capabilities.Cli;
+using SkyCD.SDK.Console;
 using Xunit;
 
 namespace SkyCD.Plugin.Feature.MCP.Tests;
@@ -47,6 +47,6 @@ public sealed class McpOptionsDraftTests
 
     private static McpOptionsDraft CreateDraft(string[]? exposed) =>
         new(new McpSettings(true, 8765, exposed),
-            [new CliCommandDescriptor("open", "Open a catalog.", new JsonObject(), new JsonObject())],
+            [new ConsoleCommandDescriptor("open", "Open a catalog.", new JsonObject(), new JsonObject())],
             null, key => key);
 }

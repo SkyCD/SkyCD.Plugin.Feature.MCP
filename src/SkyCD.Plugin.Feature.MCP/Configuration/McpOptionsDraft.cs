@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using SkyCD.Plugin.Feature.MCP.Models;
-using SkyCD.SDK.Capabilities.Cli;
+using SkyCD.SDK.Console;
 
 namespace SkyCD.Plugin.Feature.MCP.Configuration;
 
@@ -16,7 +16,7 @@ internal sealed class McpOptionsDraft : INotifyPropertyChanged
     private bool? allSelection;
     private string search = string.Empty;
 
-    public McpOptionsDraft(McpSettings settings, IReadOnlyList<CliCommandDescriptor> commands, string? activeUrl,
+    public McpOptionsDraft(McpSettings settings, IReadOnlyList<ConsoleCommandDescriptor> commands, string? activeUrl,
         Func<string, string> translate, Func<string, object[], string>? format = null)
     {
         original = settings;

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text.Json;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.Collections;
 using System.Text.Json.Serialization;
 
 namespace SkyCD.Plugin.Feature.MCP.Configuration;
